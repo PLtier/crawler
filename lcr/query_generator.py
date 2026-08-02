@@ -15,6 +15,7 @@ from tqdm.asyncio import tqdm as atqdm
 
 from lcr.config import PROMPTS_DIR
 from lcr.formatter import DataFormatter
+from lcr.utils import vertex_client
 
 
 class QueryMapper:
@@ -56,6 +57,8 @@ class QueryMapper:
                 api_key=os.getenv("OPENROUTER_API_KEY"),
                 base_url="https://openrouter.ai/api/v1",
             )
+        elif provider == "google":
+           self._client = vertex_client()
         elif provider == "together":
             self._client = AsyncOpenAI(
                 api_key=os.getenv("TOGETHER_API_KEY"),
@@ -71,7 +74,7 @@ class QueryMapper:
         self.queries = []
     max_tokens = 200
     jsonl_filename = ""
-    reasoning_effort: Literal["none", "minimal", "low", "medium", "high", "xhigh"] = "medium"
+    reasoning_effort: Literal["none", "minimal", "low", "medium", "high", "xhigh"] = "high"
 
     def _get_prompt(self, fields: dict[str, str]) -> str:
         raise NotImplementedError("Not implemented")

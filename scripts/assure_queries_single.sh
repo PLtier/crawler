@@ -18,8 +18,8 @@ if [ -d "$DATASET_DIR" ] && [ -f "$DATASET_DIR/queries.jsonl" ]; then
         --datasets queries \
         --save-path "$DATASET_DIR" \
         --no-start-from-checkpoint \
-        --llm "qwen/qwen3.6-plus" \
-        --provider "openrouter" \
+        --llm "google/gemini-3.1-pro-preview" \
+        --provider "google" \
         --prompt-template "$PROMPT_TEMPLATE"
     python lcr/visualisation/visualise_jsonl.py "$DATASET_DIR/assurance_results.jsonl" --preset assurance_results
 else

@@ -1,7 +1,13 @@
 from operator import is_
+import os
 from pathlib import Path
 
+from google.auth.transport.requests import Request
+from google.oauth2 import service_account
+import openai
+
 from lcr.anthropic_preprocessor import AnthropicContextualPreprocessor
+from lcr.config import PROJ_ROOT
 from lcr.formatter import DataFormatter
 
 DATASETS: dict[str, dict] = {
@@ -47,3 +53,29 @@ async def contextualise_datasets_async(
         Path(save_path).parent.mkdir(parents=True, exist_ok=True)
         preprocessor.save_augmented_documents(save_path)
         print(f"Contextualised dataset saved to {save_path}")
+
+
+
+
+def vertex_client() -> openai.AsyncOpenAI:
+    """Returns an OpenAI client that uses Google Vertex AI as the backend."""
+
+    PROJECT_ID = os.getenv("GOOGLE_PROJECT_ID")
+    LOCATION = os.getenv("GOOGLE_LOCATION")
+    CREDENTIALS_JSON = os.getenv("GOOGLE_CREDENTIALS_JSON")
+    if not PROJECT_ID or not LOCATION or not CREDENTIALS_JSON:
+        raise ValueError("GOOGLE_PROJECT_ID, GOOGLE_LOCATION, and GOOGLE_CREDENTIALS_JSON environment variables must be set for Google provider.")
+    credentials = service_account.Credentials.from_service_account_file(
+        PROJ_ROOT / ".student.json",
+        scopes=["https://www.googleapis.com/auth/cloud-platform"],
+    )
+    credentials.refresh(Request())
+    host = (
+        "https://aiplatform.googleapis.com"
+        if LOCATION == "global"
+        else f"https://{LOCATION}-aiplatform.googleapis.com"
+    )
+    return openai.AsyncOpenAI(
+        base_url=f"{host}/v1/projects/{PROJECT_ID}/locations/{LOCATION}/endpoints/openapi",
+        api_key=credentials.token,
+    )

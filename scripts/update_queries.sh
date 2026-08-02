@@ -23,8 +23,10 @@ if [ -d "$DATASET_DIR" ] && [ -f "$DATASET_DIR/queries.jsonl" ]; then
         --datasets chunks \
         --save-path "$OUTPUT_DIR" \
         --start-from-checkpoint \
-        --llm "openai/gpt-oss-120b" \
-        --provider "openrouter" \
+        # --llm "openai/gpt-oss-120b" \
+        # --provider "openrouter" \
+        --llm "google/gemini-3.1-pro-preview" \
+        --provider "google" \
         --impl-context-col "implicit_context_chunks" \
         --context-col "explicit_context_chunks" \
         --no-chain-context \
